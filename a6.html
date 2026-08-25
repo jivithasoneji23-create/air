@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Airfare X — Real-Time Airfare Price Index India</title>
+
+<style>
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:Inter, Arial, Helvetica, sans-serif;
+    color:#f7f9fc;
+    background:#06111f;
+    overflow-x:hidden;
+}
+
+/* =========================================================
+   FULL PAGE AIRPLANE BACKGROUND
+========================================================= */
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-5;
+
+    background-image:
+        linear-gradient(
+            rgba(5,18,35,0.42),
+            rgba(5,18,35,0.62)
+        ),
+        url("a.png");
+
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+}
+
+/* Dark blue glass overlay */
+
+body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-4;
+    pointer-events:none;
+
+    background:
+        radial-gradient(
+            circle at 75% 15%,
+            rgba(255,180,50,0.14),
+            transparent 28%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(3,15,30,0.18),
+            rgba(3,15,30,0.45)
+        );
+}
+
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
+
+.container{
+    width:min(1380px,94%);
+    margin:auto;
+}
+
+/* =========================================================
+   NAVBAR
+========================================================= */
+
+.navbar{
+    position:sticky;
+    top:0;
+    z-index:1000;
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    background:rgba(4,15,29,0.68);
+    border-bottom:1px solid rgba(255,255,255,0.12);
+}
+
+.nav-inner{
+    height:82px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:25px;
+}
+
+.logo{
+    font-size:27px;
+    font-weight:800;
+    letter-spacing:-1px;
+    white-space:nowrap;
+}
+
+.logo span{
+    color:#ffb51b;
+}
+
+.logo small{
+    display:block;
+    font-size:11px;
+    color:#cbd5e1;
+    font-weight:400;
+    letter-spacing:.2px;
+    margin-top:2px;
+}
+
+.nav-links{
+    display:flex;
+    align-items:center;
+    gap:28px;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:#e9edf5;
+    font-size:14px;
+    transition:.3s;
+}
+
+.nav-links a:hover{
+    color:#ffb51b;
+}
+
+.nav-links a.active{
+    color:#ffb51b;
+    border-bottom:2px solid #ffb51b;
+    padding-bottom:8px;
+}
+
+.nav-right{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.theme{
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.06);
+    color:white;
+    cursor:pointer;
+}
+
+.login{
+    border:1px solid #ffb51b;
+    background:transparent;
+    color:#ffb51b;
+    padding:9px 21px;
+    border-radius:22px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero{
+    min-height:650px;
+    padding:80px 0 45px;
+    position:relative;
+}
+
+.hero-content{
+    max-width:700px;
+}
+
+.badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+
+    padding:8px 14px;
+    border-radius:20px;
+
+    background:rgba(3,18,35,.55);
+    border:1px solid rgba(255,255,255,.15);
+
+    font-size:13px;
+    margin-bottom:25px;
+}
+
+.badge-dot{
+    width:8px;
+    height:8px;
+    background:#32d583;
+    border-radius:50%;
+    box-shadow:0 0 10px #32d583;
+}
+
+.hero h1{
+    font-size:64px;
+    line-height:1.05;
+    letter-spacing:-2px;
+    margin-bottom:20px;
+}
+
+.hero h1 span{
+    color:#ffb51b;
+}
+
+.hero p{
+    color:#e4eaf2;
+    font-size:17px;
+    line-height:1.7;
+}
+
+/* =========================================================
+   SEARCH BOX
+========================================================= */
+
+.search-box{
+    margin-top:35px;
+
+    background:rgba(3,16,32,.75);
+    border:1px solid rgba(255,255,255,.17);
+
+    border-radius:15px;
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    overflow:hidden;
+}
+
+.trip-tabs{
+    display:flex;
+    gap:35px;
+    padding:18px 28px 0;
+}
+
+.trip-tabs button{
+    background:none;
+    border:0;
+    color:#d7dce5;
+    padding:0 0 15px;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.trip-tabs button.active{
+    color:white;
+    border-bottom:2px solid #ffb51b;
+}
+
+.search-fields{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;
+    margin:0 10px 10px;
+
+    background:rgba(255,255,255,.035);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:12px;
+    overflow:hidden;
+}
+
+.field{
+    padding:20px;
+    border-right:1px solid rgba(255,255,255,.1);
+}
+
+.field label{
+    display:block;
+    color:#aeb8c8;
+    font-size:12px;
+    margin-bottom:8px;
+}
+
+.field strong{
+    font-size:14px;
+}
+
+.search-btn{
+    margin:10px;
+    border:0;
+    border-radius:10px;
+
+    background:#ffb51b;
+    color:#07111f;
+
+    padding:0 25px;
+    font-weight:800;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.search-btn:hover{
+    background:#ffc84b;
+    transform:translateY(-2px);
+}
+
+/* =========================================================
+   TRUST STRIP
+========================================================= */
+
+.trust{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+
+    padding:18px 25px;
+
+    border-top:1px solid rgba(255,255,255,.08);
+
+    color:#dce3ec;
+    font-size:13px;
+}
+
+.trust div{
+    text-align:center;
+}
+
+/* =========================================================
+   GLASS SECTIONS
+========================================================= */
+
+.section{
+    margin:25px 0;
+
+    background:rgba(5,19,36,.70);
+
+    border:1px solid rgba(255,255,255,.13);
+
+    border-radius:16px;
+
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+
+    box-shadow:
+        0 20px 50px rgba(0,0,0,.22);
+}
+
+.section-inner{
+    padding:25px;
+}
+
+.section-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.section-title h2{
+    font-size:21px;
+}
+
+.section-title p{
+    color:#9eabba;
+    font-size:13px;
+}
+
+.view-all{
+    color:#58b8ff;
+    text-decoration:none;
+    font-size:13px;
+}
+
+/* =========================================================
+   INDEX CARDS
+========================================================= */
+
+.index-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+}
+
+.index-card{
+    min-height:145px;
+    padding:20px;
+
+    border-radius:12px;
+
+    background:rgba(8,27,47,.76);
+
+    border:1px solid rgba(255,255,255,.12);
+
+    position:relative;
+    overflow:hidden;
+}
+
+.index-card.blue{
+    border-color:rgba(55,164,255,.4);
+}
+
+.index-card.green{
+    border-color:rgba(45,220,135,.35);
+}
+
+.index-card.purple{
+    border-color:rgba(180,90,255,.35);
+}
+
+.index-card.orange{
+    border-color:rgba(255,177,35,.35);
+}
+
+.index-card h3{
+    font-size:14px;
+    font-weight:500;
+    color:#d6dde7;
+}
+
+.index-value{
+    font-size:29px;
+    font-weight:800;
+    margin-top:15px;
+}
+
+.blue .index-value{
+    color:#67c4ff;
+}
+
+.green .index-value{
+    color:#4ee28d;
+}
+
+.purple .index-value{
+    color:#bd80ff;
+}
+
+.orange .index-value{
+    color:#ffb82e;
+}
+
+.change{
+    margin-top:8px;
+    font-size:12px;
+    color:#cbd5e1;
+}
+
+/* =========================================================
+   CHART SECTION
+========================================================= */
+
+.chart-layout{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:18px;
+}
+
+.chart-box,
+.booking-box{
+    min-height:300px;
+
+    background:rgba(4,18,34,.70);
+
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:14px;
+
+    padding:22px;
+}
+
+.chart{
+    height:220px;
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+    padding:20px 5px 0;
+}
+
+.bar{
+    flex:1;
+    border-radius:5px 5px 0 0;
+
+    background:linear-gradient(
+        to top,
+        #d88908,
+        #ffc340
+    );
+
+    opacity:.85;
+    min-width:5px;
+}
+
+.chart-labels{
+    display:flex;
+    justify-content:space-between;
+    color:#8996a8;
+    font-size:11px;
+}
+
+.booking-box h3{
+    font-size:18px;
+    margin-bottom:25px;
+}
+
+.booking-big{
+    color:#4ce68b;
+    font-size:27px;
+    font-weight:800;
+    margin:10px 0;
+}
+
+.booking-note{
+    margin-top:30px;
+    padding:15px;
+
+    border-radius:10px;
+    background:rgba(255,255,255,.05);
+
+    color:#d5dce5;
+    font-size:13px;
+}
+
+/* =========================================================
+   POPULAR ROUTES - SEPARATE FULL WIDTH
+========================================================= */
+
+.route-list{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+}
+
+.route{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+
+    padding:18px;
+
+    border-radius:12px;
+
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.09);
+
+    transition:.3s;
+}
+
+.route:hover{
+    transform:translateY(-3px);
+    border-color:rgba(255,181,27,.5);
+    background:rgba(255,181,27,.07);
+}
+
+.route-left{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.route-icon{
+    width:45px;
+    height:45px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:10px;
+
+    background:linear-gradient(
+        135deg,
+        rgba(255,181,27,.28),
+        rgba(255,255,255,.08)
+    );
+
+    font-size:21px;
+}
+
+.route-name{
+    font-size:16px;
+    font-weight:700;
+}
+
+.route-meta{
+    color:#96a4b5;
+    font-size:12px;
+    margin-top:4px;
+}
+
+.route-price{
+    text-align:right;
+}
+
+.route-price strong{
+    display:block;
+    font-size:16px;
+}
+
+.up{
+    color:#ff6868;
+}
+
+.down{
+    color:#4be18b;
+}
+
+/* =========================================================
+   CHEAPEST FARES - SEPARATE FULL WIDTH
+========================================================= */
+
+.fare-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.fare-table th{
+    text-align:left;
+    color:#9caabd;
+    font-size:12px;
+    font-weight:500;
+
+    padding:15px;
+
+    border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+.fare-table td{
+    padding:17px 15px;
+    border-bottom:1px solid rgba(255,255,255,.07);
+    font-size:14px;
+}
+
+.airline{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.airline-logo{
+    width:40px;
+    height:40px;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:white;
+    color:#111;
+
+    border-radius:8px;
+    font-weight:800;
+    font-size:11px;
+}
+
+.fare-price{
+    color:#54e28c;
+    font-weight:800;
+}
+
+.view-btn{
+    color:#ffb51b;
+    text-decoration:none;
+    font-weight:700;
+}
+
+/* =========================================================
+   LEAD TIME CURVE - SEPARATE FULL WIDTH
+========================================================= */
+
+.lead-grid{
+    display:grid;
+    grid-template-columns:1.2fr 2fr;
+    gap:30px;
+}
+
+.lead-info{
+    padding:20px;
+}
+
+.lead-info h3{
+    font-size:27px;
+    margin-bottom:12px;
+}
+
+.lead-info p{
+    color:#aeb8c7;
+    line-height:1.7;
+    font-size:14px;
+}
+
+.lead-highlights{
+    margin-top:25px;
+    display:grid;
+    gap:10px;
+}
+
+.highlight{
+    padding:14px;
+    border-radius:10px;
+    background:rgba(255,255,255,.05);
+}
+
+.lead-chart{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-around;
+
+    height:330px;
+
+    padding:25px 15px 0;
+
+    border-left:1px solid rgba(255,255,255,.08);
+}
+
+.lead-column{
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-end;
+    gap:8px;
+}
+
+.lead-bar{
+    width:75px;
+    border-radius:7px 7px 0 0;
+
+    background:linear-gradient(
+        to top,
+        #db8c0b,
+        #ffc13c
+    );
+
+    box-shadow:0 -5px 20px rgba(255,181,27,.13);
+
+    transition:.4s;
+}
+
+.lead-bar:hover{
+    transform:scaleX(1.08);
+}
+
+.lead-price{
+    font-size:13px;
+    font-weight:800;
+}
+
+.lead-label{
+    font-size:13px;
+    color:#aab5c4;
+}
+
+/* =========================================================
+   HEATMAP
+========================================================= */
+
+.heatmap{
+    overflow-x:auto;
+}
+
+.heatmap table{
+    width:100%;
+    min-width:650px;
+    border-collapse:separate;
+    border-spacing:5px;
+}
+
+.heatmap th{
+    color:#aab6c6;
+    padding:10px;
+    font-size:13px;
+}
+
+.heatmap td{
+    text-align:center;
+    padding:20px 12px;
+
+    border-radius:8px;
+
+    font-weight:700;
+    font-size:13px;
+}
+
+.h1{
+    background:rgba(48,190,119,.22);
+    color:#66e59b;
+}
+
+.h2{
+    background:rgba(48,190,119,.14);
+    color:#9be6b8;
+}
+
+.h3{
+    background:rgba(255,181,27,.18);
+    color:#ffd16a;
+}
+
+.h4{
+    background:rgba(255,119,85,.20);
+    color:#ff9d84;
+}
+
+.h5{
+    background:rgba(255,67,67,.24);
+    color:#ff8585;
+}
+
+/* =========================================================
+   INSIGHTS
+========================================================= */
+
+.insights{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+
+.insight{
+    padding:22px;
+
+    border-radius:12px;
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.09);
+}
+
+.insight-icon{
+    font-size:25px;
+    margin-bottom:15px;
+}
+
+.insight h3{
+    font-size:16px;
+    margin-bottom:8px;
+}
+
+.insight p{
+    color:#a8b4c3;
+    font-size:13px;
+    line-height:1.6;
+}
+
+/* =========================================================
+   NEWSLETTER
+========================================================= */
+
+.newsletter{
+    margin-top:25px;
+
+    padding:35px;
+
+    border-radius:16px;
+
+    background:
+        linear-gradient(
+            100deg,
+            rgba(3,20,38,.92),
+            rgba(10,40,66,.78)
+        );
+
+    border:1px solid rgba(255,255,255,.14);
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:25px;
+}
+
+.newsletter h2{
+    font-size:28px;
+    margin-bottom:7px;
+}
+
+.newsletter p{
+    color:#c3ccd8;
+}
+
+.subscribe{
+    display:flex;
+    gap:8px;
+}
+
+.subscribe input{
+    width:280px;
+    padding:14px 17px;
+
+    border-radius:8px;
+    border:1px solid rgba(255,255,255,.15);
+
+    background:rgba(255,255,255,.08);
+
+    color:white;
+    outline:none;
+}
+
+.subscribe button{
+    border:0;
+    border-radius:8px;
+
+    background:#ffb51b;
+    color:#07111f;
+
+    padding:0 22px;
+
+    font-weight:800;
+    cursor:pointer;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+footer{
+    margin-top:30px;
+
+    padding:35px 0;
+
+    background:rgba(2,11,23,.78);
+
+    border-top:1px solid rgba(255,255,255,.1);
+}
+
+.footer-inner{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+}
+
+.footer-logo{
+    font-size:22px;
+    font-weight:800;
+}
+
+.footer-logo span{
+    color:#ffb51b;
+}
+
+.footer-small{
+    color:#8794a5;
+    font-size:12px;
+    margin-top:5px;
+}
+
+.footer-links{
+    display:flex;
+    gap:20px;
+}
+
+.footer-links a{
+    color:#bfc8d4;
+    text-decoration:none;
+    font-size:12px;
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media(max-width:1100px){
+
+    .nav-links{
+        display:none;
+    }
+
+    .search-fields{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .search-btn{
+        min-height:60px;
+    }
+
+    .index-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .chart-layout{
+        grid-template-columns:1fr;
+    }
+
+    .lead-grid{
+        grid-template-columns:1fr;
+    }
+
+    .lead-chart{
+        border-left:0;
+        border-top:1px solid rgba(255,255,255,.08);
+    }
+}
+
+@media(max-width:700px){
+
+    body::before{
+        background-attachment:scroll;
+        background-position:center;
+    }
+
+    .container{
+        width:92%;
+    }
+
+    .nav-inner{
+        height:70px;
+    }
+
+    .logo{
+        font-size:21px;
+    }
+
+    .logo small{
+        font-size:9px;
+    }
+
+    .login{
+        padding:8px 14px;
+    }
+
+    .hero{
+        padding-top:50px;
+        min-height:auto;
+    }
+
+    .hero h1{
+        font-size:42px;
+        letter-spacing:-1px;
+    }
+
+    .hero p{
+        font-size:14px;
+    }
+
+    .search-fields{
+        grid-template-columns:1fr;
+    }
+
+    .field{
+        border-right:0;
+        border-bottom:1px solid rgba(255,255,255,.08);
+    }
+
+    .trust{
+        grid-template-columns:1fr 1fr;
+        gap:15px;
+    }
+
+    .index-grid{
+        grid-template-columns:1fr;
+    }
+
+    .route-list{
+        grid-template-columns:1fr;
+    }
+
+    .fare-table{
+        min-width:700px;
+    }
+
+    .fare-wrapper{
+        overflow-x:auto;
+    }
+
+    .lead-chart{
+        height:270px;
+        padding-left:0;
+        padding-right:0;
+    }
+
+    .lead-bar{
+        width:48px;
+    }
+
+    .newsletter{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .subscribe{
+        width:100%;
+    }
+
+    .subscribe input{
+        width:100%;
+    }
+
+    .footer-inner{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .footer-links{
+        flex-wrap:wrap;
+    }
+
+    .insights{
+        grid-template-columns:1fr;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ======================================================
+     NAVBAR
+====================================================== -->
+
+<nav class="navbar">
+
+<div class="container nav-inner">
+
+    <div class="logo">
+        AIRFARE <span>X</span> ✈
+        <small>Real-Time Airfare Price Index India</small>
+    </div>
+
+    <div class="nav-links">
+        <a href="#home" class="active">Home</a>
+        <a href="#index">Airfare Index</a>
+        <a href="#routes">Routes</a>
+        <a href="#fares">Airlines</a>
+        <a href="#insights">Insights</a>
+        <a href="#about">About</a>
+    </div>
+
+    <div class="nav-right">
+        <button class="theme">☾</button>
+        <button class="login">Login</button>
+    </div>
+
+</div>
+
+</nav>
+
+
+<!-- ======================================================
+     HERO
+====================================================== -->
+
+<main>
+
+<section class="hero" id="home">
+
+<div class="container">
+
+    <div class="hero-content">
+
+        <div class="badge">
+            <span class="badge-dot"></span>
+            Real-time · Trusted · Transparent
+        </div>
+
+        <h1>
+            Track. Compare.<br>
+            <span>Fly Smart.</span>
+        </h1>
+
+        <p>
+            Real-time airfare intelligence across India's major routes.
+            Discover price movements, compare fares and understand
+            India's dynamic aviation market.
+        </p>
+
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <div class="search-box">
+
+        <div class="trip-tabs">
+            <button class="active">One Way</button>
+            <button>Round Trip</button>
+            <button>Multi City</button>
+        </div>
+
+        <div class="search-fields">
+
+            <div class="field">
+                <label>From</label>
+                <strong>✈ Delhi (DEL)</strong>
+            </div>
+
+            <div class="field">
+                <label>To</label>
+                <strong>✈ Mumbai (BOM)</strong>
+            </div>
+
+            <div class="field">
+                <label>Departure</label>
+                <strong>📅 24 May, 2025</strong>
+            </div>
+
+            <div class="field">
+                <label>Return</label>
+                <strong>📅 Add Return</strong>
+            </div>
+
+            <div class="field">
+                <label>Passengers</label>
+                <strong>♙ 1 Passenger</strong>
+            </div>
+
+            <button class="search-btn">
+                Search Flights →
+            </button>
+
+        </div>
+
+        <div class="trust">
+            <div>🛡 Best Price Intelligence</div>
+            <div>⚡ Live Price Tracking</div>
+            <div>✓ Transparent Pricing</div>
+            <div>📊 Real-time Airfare Index</div>
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ======================================================
+     INDEX CARDS
+====================================================== -->
+
+<section class="section" id="index">
+
+<div class="section-inner">
+
+    <div class="index-grid">
+
+        <div class="index-card blue">
+            <h3>Airfare Price Index ⓘ</h3>
+            <div class="index-value">113.42</div>
+            <div class="change">▲ 1.82% vs yesterday</div>
+        </div>
+
+        <div class="index-card green">
+            <h3>Weekly Change ⓘ</h3>
+            <div class="index-value">▲ 2.41%</div>
+            <div class="change">vs last week</div>
+        </div>
+
+        <div class="index-card purple">
+            <h3>Monthly Change ⓘ</h3>
+            <div class="index-value">▲ 4.17%</div>
+            <div class="change">vs last month</div>
+        </div>
+
+        <div class="index-card orange">
+            <h3>YoY Change ⓘ</h3>
+            <div class="index-value">▲ 12.68%</div>
+            <div class="change">vs last year</div>
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ======================================================
+     TREND + BEST TIME
+====================================================== -->
+
+<section class="section">
+
+<div class="section-inner">
+
+<div class="chart-layout">
+
+    <div class="chart-box">
+
+        <div class="section-title">
+            <div>
+                <h2>📈 Airfare Price Trend</h2>
+                <p>Daily Airfare Price Index · Base = 100</p>
+            </div>
+
+            <div>
+                <button class="theme">30D</button>
+            </div>
+        </div>
+
+        <div class="chart">
+
+            <div class="bar" style="height:32%"></div>
+            <div class="bar" style="height:36%"></div>
+            <div class="bar" style="height:42%"></div>
+            <div class="bar" style="height:39%"></div>
+            <div class="bar" style="height:48%"></div>
+            <div class="bar" style="height:44%"></div>
+            <div class="bar" style="height:56%"></div>
+            <div class="bar" style="height:52%"></div>
+            <div class="bar" style="height:62%"></div>
+            <div class="bar" style="height:58%"></div>
+            <div class="bar" style="height:65%"></div>
+            <div class="bar" style="height:72%"></div>
+            <div class="bar" style="height:67%"></div>
+            <div class="bar" style="height:74%"></div>
+            <div class="bar" style="height:69%"></div>
+            <div class="bar" style="height:80%"></div>
+            <div class="bar" style="height:76%"></div>
+            <div class="bar" style="height:83%"></div>
+            <div class="bar" style="height:79%"></div>
+            <div class="bar" style="height:88%"></div>
+
+        </div>
+
+        <div class="chart-labels">
+            <span>24 Apr</span>
+            <span>29 Apr</span>
+            <span>4 May</span>
+            <span>9 May</span>
+            <span>14 May</span>
+            <span>19 May</span>
+            <span>24 May</span>
+        </div>
+
+    </div>
+
+
+    <div class="booking-box">
+
+        <h3>◷ Best Time to Book</h3>
+
+        <p>Book your flight</p>
+
+        <div class="booking-big">
+            28–35 days
+        </div>
+
+        <p>in advance for better prices.</p>
+
+        <div class="booking-note">
+            📈 Prices tend to rise sharply within 7 days of departure.
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- ======================================================
+     POPULAR ROUTES — SEPARATE SECTION
+====================================================== -->
+
+<section class="section" id="routes">
+
+<div class="section-inner">
+
+    <div class="section-title">
+
+        <div>
+            <h2>✈ Popular Routes</h2>
+            <p>Most monitored domestic sectors across India</p>
+        </div>
+
+        <a href="#" class="view-all">View All →</a>
+
+    </div>
+
+
+    <div class="route-list">
+
+        <div class="route">
+
+            <div class="route-left">
+
+                <div class="route-icon">✈</div>
+
+                <div>
+                    <div class="route-name">
+                        DEL → BOM
+                    </div>
+                    <div class="route-meta">
+                        Delhi → Mumbai · Non-stop
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="route-price">
+                <strong>₹4,256</strong>
+                <span class="down">▼ 6.21%</span>
+            </div>
+
+        </div>
+
+
+        <div class="route">
+
+            <div class="route-left">
+
+                <div class="route-icon">✈</div>
+
+                <div>
+                    <div class="route-name">
+                        DEL → BLR
+                    </div>
+                    <div class="route-meta">
+                        Delhi → Bengaluru · Non-stop
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="route-price">
+                <strong>₹3,842</strong>
+                <span class="down">▼ 4.18%</span>
+            </div>
+
+        </div>
+
+
+        <div class="route">
+
+            <div class="route-left">
+
+                <div class="route-icon">✈</div>
+
+                <div>
+                    <div class="route-name">
+                        BOM → BLR
+                    </div>
+                    <div class="route-meta">
+                        Mumbai → Bengaluru · Non-stop
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="route-price">
+                <strong>₹3,208</strong>
+                <span class="up">▲ 2.35%</span>
+            </div>
+
+        </div>
+
+
+        <div class="route">
+
+            <div class="route-left">
+
+                <div class="route-icon">✈</div>
+
+                <div>
+                    <div class="route-name">
+                        DEL → HYD
+                    </div>
+                    <div class="route-meta">
+                        Delhi → Hyderabad · Non-stop
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="route-price">
+                <strong>₹3,106</strong>
+                <span class="down">▼ 1.22%</span>
+            </div>
+
+        </div>
+
+
+        <div class="route">
+
+            <div class="route-left">
+
+                <div class="route-icon">✈</div>
+
+                <div>
+                    <div class="route-name">
+                        MAA → DEL
+                    </div>
+                    <div class="route-meta">
+                        Chennai → Delhi · Non-stop
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="route-price">
+                <strong>₹3,754</strong>
+                <span class="down">▼ 3.89%</span>
+            </div>
+
+        </div>
+
+
+        <div class="route">
+
+            <div class="route-left">
+
+                <div class="route-icon">✈</div>
+
+                <div>
+                    <div class="route-name">
+                        BLR → HYD
+                    </div>
+                    <div class="route-meta">
+                        Bengaluru → Hyderabad · Non-stop
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="route-price">
+                <strong>₹2,986</strong>
+                <span class="down">▼ 2.17%</span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ======================================================
+     CHEAPEST FARES — SEPARATE SECTION
+====================================================== -->
+
+<section class="section" id="fares">
+
+<div class="section-inner">
+
+    <div class="section-title">
+
+        <div>
+            <h2>💰 Cheapest Fares <span style="color:#9aa7b7;">(Today)</span></h2>
+            <p>Lowest eligible fares currently observed</p>
+        </div>
+
+        <a href="#" class="view-all">View All →</a>
+
+    </div>
+
+
+    <div class="fare-wrapper">
+
+    <table class="fare-table">
+
+        <thead>
+
+            <tr>
+                <th>Airline</th>
+                <th>Route</th>
+                <th>Departure</th>
+                <th>Duration</th>
+                <th>Fare</th>
+                <th></th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            <tr>
+
+                <td>
+                    <div class="airline">
+                        <div class="airline-logo">IndiGo</div>
+                        IndiGo
+                    </div>
+                </td>
+
+                <td>DEL → BOM</td>
+
+                <td>06:20 – 08:35</td>
+
+                <td>Non-stop</td>
+
+                <td class="fare-price">₹4,256</td>
+
+                <td><a href="#" class="view-btn">View</a></td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    <div class="airline">
+                        <div class="airline-logo">AKASA</div>
+                        Akasa Air
+                    </div>
+                </td>
+
+                <td>DEL → BLR</td>
+
+                <td>07:10 – 09:45</td>
+
+                <td>Non-stop</td>
+
+                <td class="fare-price">₹3,842</td>
+
+                <td><a href="#" class="view-btn">View</a></td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    <div class="airline">
+                        <div class="airline-logo">AI</div>
+                        Air India Express
+                    </div>
+                </td>
+
+                <td>BOM → BLR</td>
+
+                <td>21:15 – 22:50</td>
+
+                <td>Non-stop</td>
+
+                <td class="fare-price">₹3,208</td>
+
+                <td><a href="#" class="view-btn">View</a></td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    <div class="airline">
+                        <div class="airline-logo">SG</div>
+                        SpiceJet
+                    </div>
+                </td>
+
+                <td>DEL → HYD</td>
+
+                <td>17:35 – 19:20</td>
+
+                <td>Non-stop</td>
+
+                <td class="fare-price">₹3,106</td>
+
+                <td><a href="#" class="view-btn">View</a></td>
+
+            </tr>
+
+
+            <tr>
+
+                <td>
+                    <div class="airline">
+                        <div class="airline-logo">IndiGo</div>
+                        IndiGo
+                    </div>
+                </td>
+
+                <td>MAA → DEL</td>
+
+                <td>09:05 – 11:45</td>
+
+                <td>Non-stop</td>
+
+                <td class="fare-price">₹3,754</td>
+
+                <td><a href="#" class="view-btn">View</a></td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ======================================================
+     LEAD TIME PRICE CURVE — SEPARATE SECTION
+====================================================== -->
+
+<section class="section">
+
+<div class="section-inner">
+
+    <div class="section-title">
+
+        <div>
+            <h2>📊 Lead Time Price Curve ⓘ</h2>
+            <p>Average fare vs advance purchase window</p>
+        </div>
+
+    </div>
+
+
+    <div class="lead-grid">
+
+
+        <div class="lead-info">
+
+            <h3>When should you book?</h3>
+
+            <p>
+                Airfare prices change significantly depending on how
+                far in advance the ticket is purchased. The lead-time
+                curve helps identify price patterns across different
+                booking windows.
+            </p>
+
+
+            <div class="lead-highlights">
+
+                <div class="highlight">
+                    <strong>T+1</strong><br>
+                    <span style="color:#9daaba;">
+                        Highest average fare
+                    </span>
+                </div>
+
+                <div class="highlight">
+                    <strong>T+7</strong><br>
+                    <span style="color:#9daaba;">
+                        Prices begin stabilizing
+                    </span>
+                </div>
+
+                <div class="highlight">
+                    <strong>T+30</strong><br>
+                    <span style="color:#4de28b;">
+                        Strong booking window
+                    </span>
+                </div>
+
+                <div class="highlight">
+                    <strong>T+45</strong><br>
+                    <span style="color:#9daaba;">
+                        Lower observed average
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="lead-chart">
+
+            <div class="lead-column">
+
+                <div class="lead-price">₹5,842</div>
+
+                <div
+                    class="lead-bar"
+                    style="height:82%;">
+                </div>
+
+                <div class="lead-label">T+1</div>
+
+            </div>
+
+
+            <div class="lead-column">
+
+                <div class="lead-price">₹4,256</div>
+
+                <div
+                    class="lead-bar"
+                    style="height:60%;">
+                </div>
+
+                <div class="lead-label">T+7</div>
+
+            </div>
+
+
+            <div class="lead-column">
+
+                <div class="lead-price">₹3,842</div>
+
+                <div
+                    class="lead-bar"
+                    style="height:51%;">
+                </div>
+
+                <div class="lead-label">T+15</div>
+
+            </div>
+
+
+            <div class="lead-column">
+
+                <div class="lead-price">₹3,208</div>
+
+                <div
+                    class="lead-bar"
+                    style="height:43%;">
+                </div>
+
+                <div class="lead-label">T+30</div>
+
+            </div>
+
+
+            <div class="lead-column">
+
+                <div class="lead-price">₹3,106</div>
+
+                <div
+                    class="lead-bar"
+                    style="height:39%;">
+                </div>
+
+                <div class="lead-label">T+45</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ======================================================
+     ROUTE HEATMAP
+====================================================== -->
+
+<section class="section">
+
+<div class="section-inner">
+
+    <div class="section-title">
+
+        <div>
+            <h2>🔥 Route Airfare Heatmap</h2>
+            <p>Relative airfare index across major domestic city pairs</p>
+        </div>
+
+    </div>
+
+
+    <div class="heatmap">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>FROM / TO</th>
+                    <th>DEL</th>
+                    <th>BOM</th>
+                    <th>BLR</th>
+                    <th>HYD</th>
+                    <th>MAA</th>
+                    <th>CCU</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <th>DEL</th>
+                    <td class="h1">100</td>
+                    <td class="h3">108</td>
+                    <td class="h4">112</td>
+                    <td class="h3">109</td>
+                    <td class="h4">115</td>
+                    <td class="h2">104</td>
+                </tr>
+
+                <tr>
+                    <th>BOM</th>
+                    <td class="h3">108</td>
+                    <td class="h1">100</td>
+                    <td class="h5">119</td>
+                    <td class="h3">111</td>
+                    <td class="h2">105</td>
+                    <td class="h4">113</td>
+                </tr>
+
+                <tr>
+                    <th>BLR</th>
+                    <td class="h4">112</td>
+                    <td class="h5">119</td>
+                    <td class="h1">100</td>
+                    <td class="h3">107</td>
+                    <td class="h3">104</td>
+                    <td class="h4">116</td>
+                </tr>
+
+                <tr>
+                    <th>HYD</th>
+                    <td class="h3">109</td>
+                    <td class="h3">111</td>
+                    <td class="h3">107</td>
+                    <td class="h1">100</td>
+                    <td class="h2">102</td>
+                    <td class="h4">110</td>
+                </tr>
+
+                <tr>
+                    <th>MAA</th>
+                    <td class="h4">115</td>
+                    <td class="h2">105</td>
+                    <td class="h3">104</td>
+                    <td class="h2">102</td>
+                    <td class="h1">100</td>
+                    <td class="h4">114</td>
+                </tr>
+
+                <tr>
+                    <th>CCU</th>
+                    <td class="h2">104</td>
+                    <td class="h4">113</td>
+                    <td class="h4">116</td>
+                    <td class="h4">110</td>
+                    <td class="h4">114</td>
+                    <td class="h1">100</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ======================================================
+     INSIGHTS
+====================================================== -->
+
+<section class="section" id="insights">
+
+<div class="section-inner">
+
+    <div class="section-title">
+
+        <div>
+            <h2>💡 Airfare Insights</h2>
+            <p>Understand the factors driving Indian airfare movements</p>
+        </div>
+
+    </div>
+
+
+    <div class="insights">
+
+        <div class="insight">
+
+            <div class="insight-icon">📅</div>
+
+            <h3>Advance Purchase</h3>
+
+            <p>
+                Booking horizon plays an important role in determining
+                airfare. Compare T+1 through T+45 to understand
+                price movement.
+            </p>
+
+        </div>
+
+
+        <div class="insight">
+
+            <div class="insight-icon">📈</div>
+
+            <h3>Dynamic Pricing</h3>
+
+            <p>
+                Airfares continuously respond to demand, availability,
+                seasonality and flight occupancy.
+            </p>
+
+        </div>
+
+
+        <div class="insight">
+
+            <div class="insight-icon">🇮🇳</div>
+
+            <h3>Indian Aviation</h3>
+
+            <p>
+                Monitor major domestic routes and observe how airfare
+                inflation changes across India's aviation network.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ======================================================
+     NEWSLETTER
+====================================================== -->
+
+<div class="container">
+
+<section class="newsletter">
+
+    <div>
+
+        <h2>Fly More, Save More!</h2>
+
+        <p>
+            Get airfare insights and price movement alerts straight
+            to your inbox.
+        </p>
+
+    </div>
+
+
+    <div class="subscribe">
+
+        <input
+            type="email"
+            placeholder="Enter your email"
+        >
+
+        <button onclick="subscribeUser()">
+            Subscribe
+        </button>
+
+    </div>
+
+</section>
+
+</div>
+
+
+</main>
+
+
+<!-- ======================================================
+     FOOTER
+====================================================== -->
+
+<footer id="about">
+
+<div class="container footer-inner">
+
+    <div>
+
+        <div class="footer-logo">
+            AIRFARE <span>X</span> ✈
+        </div>
+
+        <div class="footer-small">
+            Real-Time Airfare Price Index India
+        </div>
+
+    </div>
+
+
+    <div class="footer-small">
+        © 2026 AirfareX. All rights reserved.
+    </div>
+
+
+    <div class="footer-links">
+
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Contact</a>
+
+    </div>
+
+</div>
+
+</footer>
+
+
+<!-- ======================================================
+     JAVASCRIPT
+====================================================== -->
+
+<script>
+
+/* Theme button */
+
+document.querySelector(".theme").addEventListener("click", function(){
+
+    document.body.classList.toggle("bright");
+
+});
+
+
+/* Subscribe */
+
+function subscribeUser(){
+
+    const email =
+        document.querySelector(".subscribe input").value;
+
+    if(email.trim() === ""){
+
+        alert("Please enter your email address.");
+
+        return;
+    }
+
+    alert(
+        "Thank you! You are now subscribed to Airfare X."
+    );
+
+}
+
+
+/* Search button */
+
+document.querySelector(".search-btn").addEventListener(
+    "click",
+    function(){
+
+        alert(
+            "Flight search interface ready for integration."
+        );
+
+    }
+);
+
+
+/* Trip tabs */
+
+const tabs =
+    document.querySelectorAll(".trip-tabs button");
+
+tabs.forEach(function(tab){
+
+    tab.addEventListener("click", function(){
+
+        tabs.forEach(function(item){
+
+            item.classList.remove("active");
+
+        });
+
+        tab.classList.add("active");
+
+    });
+
+});
+
+
+/* Navbar active state */
+
+const links =
+    document.querySelectorAll(".nav-links a");
+
+links.forEach(function(link){
+
+    link.addEventListener("click", function(){
+
+        links.forEach(function(item){
+
+            item.classList.remove("active");
+
+        });
+
+        link.classList.add("active");
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>
